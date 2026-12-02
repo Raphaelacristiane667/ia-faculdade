@@ -1415,8 +1415,172 @@ max(221, 19, 78, 10)    = 221</span>
 <p class="key">Conclusão do trabalho: a convolução extrai a estrutura local da imagem (bordas e texturas) e a ART organiza os padrões em categorias, de forma estável, incremental e sem rótulos.</p>`
 });
 
+/* ---------- trilha Prova teórica de Redes (02/12) ---------- */
+TRACKS.push({ id:"prova", tab:"Prova Redes 02/12", label:"tópico", dot:"T", tag:"Prova",
+  intro:"Revisão da prova teórica: do tópico 3 (bases do endereçamento IP) até o Cenário 5. Endereçamento, máscara e CIDR, sub-redes, roteamento, DHCP e DNS.",
+  cola:[
+    "Classes: A 1–126 (/8), B 128–191 (/16), C 192–223 (/24). Privados: 10/8, 172.16–172.31, 192.168/16. 127 = loopback, 169.254 = APIPA.",
+    "Máscara num octeto: 128, 192, 224, 240, 248, 252, 254, 255.",
+    "Hosts = 2^h − 2. Sub-redes = 2^b. Bloco = 256 − máscara.",
+    "/26 = 64 (62 hosts), /27 = 32 (30), /28 = 16 (14), /29 = 8 (6), /30 = 4 (2, enlace entre roteadores).",
+    "Rota estática: <code>ip route rede máscara próximo-salto</code>. Rota padrão: <code>ip route 0.0.0.0 0.0.0.0 próximo-salto</code>.",
+    "<code>show ip route</code>, <code>show ip interface brief</code>, <code>no shutdown</code>, <code>copy running-config startup-config</code>.",
+    "DNS porta 53. A = IPv4, AAAA = IPv6, CNAME = apelido, MX = e-mail, NS = servidor autoritativo, SOA = dados da zona, PTR = reverso.",
+    "DHCP entrega IP, máscara, gateway e DNS. HTTP 80, HTTPS 443 (SSL/TLS)."
+  ],
+  phases:[
+  { title:"Camadas e IPv4", sub:"OSI, TCP/IP, classes e IPs especiais", qs:[
+    {t:"mc", q:"Em que camada do modelo OSI o roteador toma suas decisões?", o:["Camada 3, Rede (endereço IP)","Camada 2, Enlace (endereço MAC)","Camada 4, Transporte","Camada 7, Aplicação"], exp:"O roteador encaminha pacotes entre redes diferentes olhando o endereço IP, que é da camada 3."},
+    {t:"mc", q:"Um switch comum (L2) encaminha os quadros usando:", o:["O endereço MAC","O endereço IP","O nome DNS","A porta TCP"], exp:"O switch L2 trabalha na camada de enlace e usa a tabela de endereços MAC."},
+    {t:"mc", q:"Qual a classe e a máscara padrão do IP 172.20.5.9?", o:["Classe B, 255.255.0.0","Classe A, 255.0.0.0","Classe C, 255.255.255.0","Classe B, 255.255.255.0"], exp:"O 1º octeto 172 está entre 128 e 191: classe B, máscara padrão /16."},
+    {t:"mc", q:"Qual destes endereços é privado?", o:["172.25.10.1","172.32.0.1","8.8.8.8","200.10.5.1"], exp:"A faixa privada da classe B vai de 172.16.0.0 a 172.31.255.255. 172.32 já é público."},
+    {t:"mc", q:"Um PC aparece com o IP 169.254.10.3. O que aconteceu?", o:["Ele não conseguiu receber IP do servidor DHCP (APIPA)","Ele está com IP público","Ele está em loopback","O DNS está fora do ar"], exp:"169.254.x.x é APIPA: o Windows atribui sozinho quando não acha o DHCP."},
+    {t:"mc", q:"O que o ARP faz?", o:["Descobre o endereço MAC a partir do IP","Traduz nome em IP","Distribui IPs automaticamente","Mostra os saltos até o destino"], exp:"ARP = Address Resolution Protocol: IP → MAC na rede local."},
+    {t:"vf", q:"127.0.0.1 é o endereço de loopback, usado para testar a própria máquina.", a:true, exp:"Verdadeiro. Toda a faixa 127.x.x.x é reservada para loopback."},
+    {t:"vf", q:"Um endereço IPv4 tem 64 bits divididos em 8 octetos.", a:false, exp:"Falso. IPv4 tem 32 bits em 4 octetos de 0 a 255."}
+  ]},
+  { title:"Máscara e CIDR", sub:"Bits de rede, prefixo, hosts", qs:[
+    {t:"mc", q:"Qual o CIDR da máscara 255.255.255.240?", o:["/28","/27","/29","/26"], exp:"240 = 11110000, 4 bits 1 no último octeto: 24 + 4 = /28."},
+    {t:"mc", q:"Qual a máscara de um /27?", o:["255.255.255.224","255.255.255.192","255.255.255.240","255.255.255.248"], exp:"/27 = 24 + 3 bits: 128+64+32 = 224."},
+    {t:"mc", q:"Quantos hosts válidos tem uma rede /27?", o:["30","32","62","14"], exp:"h = 32 − 27 = 5 bits. 2⁵ − 2 = 30. Tira a rede e o broadcast."},
+    {t:"mc", q:"Por que se usa /30 no enlace entre dois roteadores?", o:["Porque sobram exatamente 2 hosts válidos, um por roteador","Porque é a máscara padrão da classe C","Porque o /30 permite broadcast maior","Porque o cabo serial exige"], exp:"/30 tem bloco 4: rede, 2 hosts e broadcast. Sem desperdício. No Cenário 5B: 10.0.0.1 e 10.0.0.2."},
+    {t:"mc", q:"Uma empresa precisa de 100 hosts numa rede. Qual o menor prefixo?", o:["/25","/26","/24","/27"], exp:"2⁷ − 2 = 126 ≥ 100, então h = 7 e o prefixo é 32 − 7 = /25. O /26 só dá 62."},
+    {t:"vf", q:"No CIDR /n, o n é a quantidade de bits 1 da máscara.", a:true, exp:"Verdadeiro. /24 = 24 bits 1 = 255.255.255.0."},
+    {gen:"hosts"},{gen:"hosts"}
+  ]},
+  { title:"Sub-redes", sub:"Bloco, rede, broadcast, dividir redes", qs:[
+    {t:"mc", q:"Qual o endereço de rede de 192.168.10.77/26?", o:["192.168.10.64","192.168.10.0","192.168.10.76","192.168.10.128"], exp:"Bloco 256 − 192 = 64. Redes: .0, .64, .128, .192. O 77 cai em .64."},
+    {t:"mc", q:"Qual o broadcast de 192.168.1.200/26?", o:["192.168.1.255","192.168.1.199","192.168.1.223","192.168.1.192"], exp:"Bloco 64: 200 está na rede .192, cujo broadcast é .255 (próxima rede − 1)."},
+    {t:"mc", q:"Dividindo 192.168.0.0/24 em 8 sub-redes, qual a nova máscara?", o:["255.255.255.224 (/27)","255.255.255.192 (/26)","255.255.255.240 (/28)","255.255.255.248 (/29)"], exp:"8 = 2³: empresta 3 bits. /24 + 3 = /27, 30 hosts por sub-rede."},
+    {t:"mc", q:"Os hosts 192.168.10.30/27 e 192.168.10.35/27 estão na mesma rede?", o:["Não: .30 está na rede .0 e .35 na rede .32","Sim, os dois estão na rede .0","Sim, os dois estão na rede .32","Depende do gateway"], exp:"Bloco 32: .0–.31 e .32–.63. Redes diferentes, precisam de roteador."},
+    {t:"mc", q:"Quais são os hosts válidos de 10.0.0.0/30?", o:["10.0.0.1 e 10.0.0.2","10.0.0.0 e 10.0.0.3","10.0.0.1 a 10.0.0.3","10.0.0.0 a 10.0.0.2"], exp:".0 é a rede e .3 o broadcast. Sobram .1 e .2."},
+    {t:"vf", q:"Para saber se dois hosts estão na mesma rede, faz-se IP AND máscara nos dois e compara o resultado.", a:true, exp:"Verdadeiro. O resultado do AND é o endereço de rede."},
+    {gen:"netAddr"},{gen:"netAddr"}
+  ]},
+  { title:"Roteamento e comandos", sub:"Gateway, rotas estáticas, Cisco, ping, tracert", qs:[
+    {t:"mc", q:"Para que serve o gateway padrão de um PC?", o:["É o roteador para onde o PC envia pacotes destinados a outras redes","É o servidor que traduz nomes","É o servidor que entrega IPs","É o switch da rede local"], exp:"O gateway é o IP da interface do roteador na rede do PC."},
+    {t:"mc", q:"Qual comando cria uma rota estática para 172.19.0.0/16 via 10.0.0.2?", o:["ip route 172.19.0.0 255.255.0.0 10.0.0.2","ip route 10.0.0.2 172.19.0.0 255.255.0.0","route add 172.19.0.0 10.0.0.2","ip address 172.19.0.0 255.255.0.0"], exp:"Formato: ip route [rede destino] [máscara] [próximo salto]. É a rota do R1 no Cenário 5B."},
+    {t:"mc", q:"Qual comando mostra a tabela de roteamento no roteador Cisco?", o:["show ip route","show ip interface brief","show running-config","ipconfig"], exp:"show ip route lista as redes conectadas (C) e as estáticas (S)."},
+    {t:"mc", q:"Qual comando liga uma interface do roteador?", o:["no shutdown","enable","interface up","ip enable"], exp:"As interfaces do roteador vêm desligadas (administratively down)."},
+    {t:"mc", q:"Qual comando no PC mostra cada roteador do caminho até o destino?", o:["tracert","ping","ipconfig","nslookup"], exp:"tracert mostra os saltos. ping só testa se chega."},
+    {t:"mc", q:"Como se escreve a rota padrão?", o:["ip route 0.0.0.0 0.0.0.0 próximo-salto","ip route 255.255.255.255 0.0.0.0 próximo-salto","ip default 0.0.0.0","ip route any any"], exp:"0.0.0.0/0 casa com qualquer destino que não tenha rota mais específica."},
+    {t:"mc", q:"R1 tem rota para a rede de R2, mas R2 não tem rota de volta. O ping entre os PCs:", o:["Falha, porque a resposta não consegue voltar","Funciona, porque R1 já sabe o caminho","Funciona só no primeiro pacote","Falha só se usar tracert"], exp:"Toda comunicação precisa de ida e volta. Falta rota em R2."},
+    {t:"mc", q:"No cabo serial entre roteadores, quem define o clock rate?", o:["A ponta DCE","A ponta DTE","Os dois lados","O switch"], exp:"No Packet Tracer, o clock rate vai na interface do lado DCE."},
+    {t:"vf", q:"Redes diretamente conectadas aparecem sozinhas na tabela de roteamento quando a interface tem IP e está ligada.", a:true, exp:"Verdadeiro. Aparecem com a letra C. Só as redes remotas precisam de rota."},
+    {t:"vf", q:"Um switch L3 também consegue rotear entre redes pelo IP.", a:true, exp:"Verdadeiro. É a diferença para o switch L2, que só usa MAC."}
+  ]},
+  { title:"DHCP e DNS", sub:"Como funcionam e registros", qs:[
+    {t:"mc", q:"O que o DHCP entrega ao cliente?", o:["IP, máscara, gateway e servidor DNS","Somente o endereço MAC","O nome do domínio e o registro MX","A tabela de roteamento"], exp:"No servidor DHCP do Packet Tracer você configura gateway, DNS, IP inicial, máscara e quantidade de usuários."},
+    {t:"mc", q:"Qual registro DNS associa um nome a um IPv4?", o:["A","AAAA","CNAME","PTR"], exp:"A = IPv4. AAAA = IPv6."},
+    {t:"mc", q:"Qual registro DNS associa um nome a um IPv6?", o:["AAAA","A","MX","NS"], exp:"AAAA (quatro A) porque o IPv6 tem 128 bits, quatro vezes o IPv4."},
+    {t:"mc", q:"Para que serve o registro CNAME?", o:["Criar um apelido: um nome aponta para outro nome","Indicar o servidor de e-mail","Traduzir IP em nome","Indicar o servidor autoritativo"], exp:"Ex.: www.empresa.com é CNAME de servidor.empresa.com."},
+    {t:"mc", q:"Qual registro indica o servidor de e-mail do domínio?", o:["MX","NS","SOA","TXT"], exp:"MX = Mail eXchanger."},
+    {t:"mc", q:"Qual registro traz os dados administrativos da zona (servidor primário, responsável, serial)?", o:["SOA","NS","A","CNAME"], exp:"SOA = Start of Authority, o início de autoridade da zona."},
+    {t:"mc", q:"Qual registro faz a resolução reversa (IP → nome)?", o:["PTR","A","CNAME","MX"], exp:"PTR = pointer, usado na zona reversa."},
+    {t:"mc", q:"O que é um servidor DNS autoritativo?", o:["O que tem a resposta oficial (a zona) de um domínio","O que guarda cache de qualquer consulta","O servidor raiz da internet","O servidor DHCP da rede"], exp:"O resolvedor pergunta à raiz, depois ao TLD (.com, .br) e por fim ao autoritativo, que dá a resposta final."},
+    {t:"mc", q:"Qual porta o DNS usa?", o:["53","80","443","25"], exp:"DNS 53, HTTP 80, HTTPS 443, SMTP 25."},
+    {t:"vf", q:"O TTL de um registro DNS define por quanto tempo a resposta pode ficar em cache.", a:true, exp:"Verdadeiro. TTL = Time To Live."},
+    {t:"vf", q:"HTTPS é o HTTP com criptografia SSL/TLS e usa a porta 80.", a:false, exp:"Falso. HTTPS usa a porta 443. A 80 é do HTTP."},
+    {gen:"dhcp"}
+  ]},
+  { title:"Cenário 5B e diagnóstico", sub:"DNS, Web, DHCP, rotas e problemas comuns", qs:[
+    {t:"mc", q:"No Cenário 5B, por que o R2 precisa de rotas para 172.16.0.0, 172.17.0.0 e 192.168.5.0?", o:["Porque essas redes estão ligadas ao R1, não ao R2","Porque são redes privadas","Porque o DHCP exige","Porque o R2 é o servidor DNS"], exp:"O R2 só conhece sozinho a LAN direita e a serial. As redes do R1 são remotas: rota estática via 10.0.0.1."},
+    {t:"mc", q:"O PC abre o site digitando o IP, mas não digitando o nome. Onde está o problema?", o:["No DNS (registro, serviço ou IP do DNS no PC)","Na rota entre os roteadores","No cabo do PC","No gateway do PC"], exp:"Se pelo IP funciona, a rede está ok. Falha só a tradução do nome."},
+    {t:"mc", q:"O PC não abre o site nem pelo IP, mas pinga o próprio gateway. Causa mais provável?", o:["Falta rota (de ida ou de volta) entre os roteadores","Registro A errado","Serviço HTTP do PC desligado","Faltou o registro MX"], exp:"Até o gateway chega; depois dele, o problema é roteamento."},
+    {t:"mc", q:"A interface aparece como 'administratively down'. O que faltou?", o:["no shutdown","clock rate","ip route","hostname"], exp:"Administratively down = desligada por configuração."},
+    {t:"mc", q:"No servidor DNS do Cenário 5B, que registro faz o nome do site apontar para o servidor WEB?", o:["Registro A com o IP do servidor WEB","Registro MX com o IP do DHCP","Registro PTR com o IP do roteador","Registro NS com o IP do PC"], exp:"Ex.: nome do site → 172.16.1.x (servidor WEB na rede do R1)."},
+    {t:"vf", q:"No Cenário 5B, o enlace serial R1–R2 usa a rede 10.0.0.0/30.", a:true, exp:"Verdadeiro. R1 = 10.0.0.1, R2 = 10.0.0.2."},
+    {t:"vf", q:"Para os PCs usarem nomes, o DHCP precisa entregar o IP do servidor DNS.", a:true, exp:"Verdadeiro. Sem ele, o PC não sabe a quem perguntar."}
+  ]}
+  ]
+});
+
+Object.assign(LESSONS, {
+"prova:0": `
+<p>Os modelos de camadas dividem a comunicação em etapas. Cada equipamento trabalha numa camada.</p>
+<ul>
+<li><b>Camada 7 Aplicação</b>: HTTP, HTTPS, DNS, DHCP.</li>
+<li><b>Camada 4 Transporte</b>: TCP (confiável) e UDP (rápido).</li>
+<li><b>Camada 3 Rede</b>: <b>IP</b>, ICMP (ping). Equipamento: <b>roteador</b>.</li>
+<li><b>Camada 2 Enlace</b>: <b>MAC</b>, Ethernet, ARP. Equipamento: <b>switch</b>.</li>
+<li><b>Camada 1 Física</b>: cabos e sinais.</li>
+</ul>
+<p class="key">IPv4 = 32 bits em 4 octetos (0 a 255). Tem <b>parte de rede</b> e <b>parte de host</b>, separadas pela máscara.</p>
+<h3>Classes (1º octeto)</h3>
+<span class="f">A  1–126    255.0.0.0      /8    privada 10.0.0.0
+B  128–191  255.255.0.0    /16   privada 172.16 a 172.31
+C  192–223  255.255.255.0  /24   privada 192.168
+D  224–239  multicast     E 240–255 experimental</span>
+<p>Especiais: <b>127.x</b> loopback, <b>169.254.x</b> APIPA (sem DHCP). IP privado sai para a internet via <b>NAT</b>.</p>`,
+"prova:1": `
+<p>A máscara tem bits <b>1 na parte de rede</b> e <b>0 na parte de host</b>. O CIDR <b>/n</b> é a quantidade de bits 1.</p>
+<p class="key">Decore a sequência de um octeto: <b>128, 192, 224, 240, 248, 252, 254, 255</b> (1 a 8 bits).</p>
+<h3>Fórmulas</h3>
+<span class="f">h = 32 − n (bits de host)
+hosts válidos = 2^h − 2   (tira rede e broadcast)
+sub-redes = 2^b           (b = bits emprestados)</span>
+<span class="f">/24 255.255.255.0    254 hosts
+/25 .128  126   /26 .192  62   /27 .224  30
+/28 .240  14    /29 .248  6    /30 .252  2</span>
+<p>Ex.: preciso de 50 hosts → 2⁶ − 2 = 62 → h = 6 → <b>/26</b>.</p>`,
+"prova:2": `
+<p class="key"><b>Bloco = 256 − valor da máscara</b> no octeto que não é 255 nem 0.</p>
+<h3>Exemplo: 192.168.10.77/26</h3>
+<ol>
+<li>/26 → 255.255.255.192 → bloco 256 − 192 = <b>64</b>.</li>
+<li>Redes: .0, .64, .128, .192. O 77 está em <b>.64</b>.</li>
+<li>Rede 192.168.10.64, broadcast 192.168.10.127 (próxima − 1).</li>
+<li>Hosts válidos: .65 a .126.</li>
+</ol>
+<h3>Dividir 192.168.1.0/24 em 4</h3>
+<p>4 = 2² → empresta 2 bits → <b>/26</b>. Redes .0, .64, .128, .192.</p>
+<p>Mesma rede? Faça <b>IP AND máscara</b> nos dois. Resultado igual = mesma rede, fala direto. Diferente = precisa do roteador.</p>`,
+"prova:3": `
+<p>Para falar com outra rede, o host manda o pacote ao <b>gateway padrão</b> (IP do roteador na rede dele). O roteador decide pela <b>tabela de roteamento</b>.</p>
+<ul>
+<li><b>C</b> diretamente conectada: aparece sozinha com IP + <code>no shutdown</code>.</li>
+<li><b>S</b> estática: <code>ip route rede máscara próximo-salto</code>.</li>
+<li>Rota padrão: <code>ip route 0.0.0.0 0.0.0.0 próximo-salto</code>.</li>
+<li>Dinâmica: RIP, OSPF, BGP trocam rotas sozinhos.</li>
+</ul>
+<p class="key">Precisa de rota de <b>ida e de volta</b>. Serial: <code>clock rate</code> no lado <b>DCE</b>.</p>
+<span class="f">enable / configure terminal / hostname R1
+interface Fa0/0
+ ip address 192.168.5.1 255.255.255.0
+ no shutdown
+show ip interface brief   show ip route
+copy running-config startup-config</span>
+<p>No PC: <code>ipconfig</code>, <code>ping</code>, <code>tracert</code>, <code>nslookup</code>.</p>`,
+"prova:4": `
+<p><b>DHCP</b> entrega automaticamente <b>IP, máscara, gateway e DNS</b>. Sem DHCP o Windows se dá um 169.254.x.x.</p>
+<p><b>DNS</b> (porta 53) traduz nome → IP. Caminho: cliente → resolvedor → <b>raiz</b> → <b>TLD</b> (.com, .br) → <b>autoritativo</b>. A resposta fica em cache pelo <b>TTL</b>.</p>
+<span class="f">A      nome → IPv4
+AAAA   nome → IPv6
+CNAME  apelido (nome → outro nome)
+MX     servidor de e-mail
+NS     servidores autoritativos do domínio
+SOA    início de autoridade da zona
+PTR    reverso (IP → nome)
+TXT    texto (verificação, SPF)</span>
+<p>HTTP porta 80. <b>HTTPS</b> = HTTP + SSL/TLS, porta 443.</p>`,
+"prova:5": `
+<p>No <b>Cenário 5B</b>:</p>
+<ul>
+<li><b>R1</b>: WEB 172.16.0.0/16, DNS 172.17.0.0/16, LAN esquerda 192.168.5.0/24, serial 10.0.0.1/30.</li>
+<li><b>R2</b>: LAN direita 172.19.0.0/16, serial 10.0.0.2/30.</li>
+<li>Rotas estáticas em cada roteador para as redes do outro.</li>
+<li>DHCP em cada LAN entrega o IP do DNS. No DNS, registro <b>A</b> do site → IP do WEB.</li>
+</ul>
+<h3>Diagnóstico</h3>
+<span class="f">169.254.x.x          → não pegou DHCP
+outra rede falha     → gateway ou rota (ida/volta)
+administratively down→ faltou no shutdown
+abre por IP, não nome→ DNS
+serial down          → clock rate / cabo</span>`
+});
+
 /* ---------- estado ---------- */
-let trackIdx = 0;
+let trackIdx = Math.max(0, TRACKS.findIndex(t=>t.id==="prova"));
 let S = null; // sessão de jogo
 
 function build(q, ti, pi){
@@ -1468,7 +1632,7 @@ function renderHome(){
   <header class="hero">
     <span class="eyebrow">Revisão para a prova</span>
     <h1>Revisão em Rede</h1>
-    <p class="muted">Quatro trilhas: redes neurais recorrentes, redes de computadores (Packet Tracer), Aplicações para Internet com o projeto CineSugere, e ART e CNN, do trabalho de Inteligência Artificial. Cada fase começa com uma aula curta, depois vêm as perguntas, e cada resposta traz a explicação.</p>
+    <p class="muted">Cinco trilhas: revisão da prova teórica de Redes (02/12), redes neurais recorrentes, redes de computadores (Packet Tracer), Aplicações para Internet com o projeto CineSugere, e ART e CNN, do trabalho de Inteligência Artificial. Cada fase começa com uma aula curta, depois vêm as perguntas, e cada resposta traz a explicação.</p>
     <svg class="signal" viewBox="0 0 600 70" preserveAspectRatio="none" aria-hidden="true"><line class="base" x1="0" y1="35" x2="600" y2="35"/><path d="${signalPath()}"/></svg>
     <span class="mono muted" style="font-size:.8rem">x(n) = sen(n + sen(n²)), o sinal do exemplo de previsão da rede de Elman</span>
   </header>
